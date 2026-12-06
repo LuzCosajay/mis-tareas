@@ -1,0 +1,90 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mis Tareas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main>
+    @if (error) {
+      <p role="alert">{{ error }}</p>
+    }
+
+    @switch (pantalla) {
+      @case ('inicio') {
+        <h1>Inicio</h1>
+        <h2>Resumen de tareas</h2>
+        <p>Pendientes <strong>{{ pendientes.length }}</strong></p>
+        <p>Completadas <strong>{{ completadas }}</strong></p>
+
+        <p><button type="button" (click)="irA('pendientes')">Ver pendientes</button></p>
+        <p><button type="button" (click)="abrirFormulario()">Nueva tarea</button></p>
+      }
+
+      @case ('nueva') {
+        <h1>Nueva tarea</h1>
+        <form (ngSubmit)="guardar()">
+          <p>
+            <label for="titulo">Título</label><br>
+            <input id="titulo" name="titulo" [(ngModel)]="titulo" required>
+          </p>
+          <p>
+            <label for="descripcion">Descripción</label><br>
+            <textarea id="descripcion" name="descripcion"
+              [(ngModel)]="descripcion" rows="3" required></textarea>
+          </p>
+          <p>
+            <label for="tipo">Tipo</label><br>
+            <select id="tipo" name="tipo" [(ngModel)]="tipo" required>
+              <option value="" disabled>Seleccioná un tipo</option>
+              <option value="Trabajo">Trabajo</option>
+              <option value="Casa">Casa</option>
+              <option value="Negocios">Negocios</option>
+            </select>
+          </p>
+          <p><button type="submit">Guardar</button></p>
+          <p><button type="button" (click)="irA('inicio')">Cancelar</button></p>
+        </form>
+      }
+
+      @case ('pendientes') {
+        <h1>Tareas pendientes</h1>
+
+        <ul>
+          @for (tarea of pendientes; track tarea) {
+            <li>
+              <p>
+                <button type="button" (click)="verDetalle(tarea)">{{ tarea.titulo }}</button>
+                · {{ tarea.tipo }}
+              </p>
+
+              @if (porEliminar === tarea) {
+                <p>¿Eliminar «{{ tarea.titulo }}»?</p>
+                <button type="button" (click)="eliminar(tarea)">Sí, eliminar</button>
+                <button type="button" (click)="porEliminar = null">Cancelar</button>
+              } @else {
+                <button type="button" (click)="completar(tarea)">Completar</button>
+                <button type="button" (click)="porEliminar = tarea">Eliminar</button>
+              }
+            </li>
+          } @empty {
+            <li>No hay tareas pendientes.</li>
+          }
+        </ul>
+
+        <button type="button" (click)="irA('inicio')">Volver a Inicio</button>
+      }
+
+      @case ('detalle') {
+        <h1>Detalle de tarea</h1>
+        @if (seleccionada; as tarea) {
+          <h2>{{ tarea.titulo }}</h2>
+          <p><strong>Descripción:</strong> {{ tarea.descripcion }}</p>
+          <p><strong>Tipo:</strong> {{ tarea.tipo }}</p>
+          <p><strong>Estado:</strong> {{ tarea.completada ? 'Completada' : 'Pendiente' }}</p>
+        }
+        <button type="button" (click)="irA('pendientes')">Volver</button>
+      }
+    }
+  </main>
+</ion-content>
